@@ -1,5 +1,6 @@
 package com.eventbooking.backend.auth.controller;
-
+import com.eventbooking.backend.auth.dto.LoginRequest;
+import com.eventbooking.backend.auth.dto.LoginResponse;
 import com.eventbooking.backend.auth.service.AuthService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,5 +37,12 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        return ResponseEntity.ok(authService.login(request));
     }
 }
