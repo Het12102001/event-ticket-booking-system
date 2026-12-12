@@ -12,7 +12,7 @@ import com.eventbooking.backend.auth.dto.LoginRequest;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
+import com.eventbooking.backend.exception.InvalidCredentialsException;
 class AuthServiceTest {
 
     private UserRepository userRepository;
@@ -114,5 +114,45 @@ class AuthServiceTest {
 
         verify(passwordEncoder).matches(
                 request.password(), user.getPassword());
+    }
+
+    @Test
+    void shouldRejectIncorrectPassword() {
+
+        // Arrange
+        LoginRequest request = new LoginRequest(
+                "het@example.com", "WrongPassword");
+
+        User user = new User();
+        user.setEmail("het@example.com");
+        user.setPassword("encodedPassword");
+
+        when(userRepository.findByEmail(request.email()))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches(
+                request.password(), user.getPassword()))
+                .thenReturn(false);
+
+        // Act & Assert
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(request));
+    }
+
+    @Test
+    void shouldRejectNonExistingEmail() {
+
+        // Arrange
+        LoginRequest request = new LoginRequest(
+                "unknown@example.com", "Password123");
+
+        when(userRepository.findByEmail(request.email()))
+                .thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThrows(InvalidCredentialsException.class,
+                () -> authService.login(request));
+
+        verifyNoInteractions(passwordEncoder);
     }
 }
