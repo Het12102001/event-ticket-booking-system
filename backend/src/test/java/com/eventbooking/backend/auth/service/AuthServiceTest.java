@@ -8,7 +8,8 @@ import com.eventbooking.backend.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
+import com.eventbooking.backend.auth.dto.LoginRequest;
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -79,5 +80,39 @@ class AuthServiceTest {
 
         verify(userRepository, never()).save(any(User.class));
         verifyNoInteractions(passwordEncoder);
+    }
+
+    @Test
+    void shouldLoginWithValidCredentials() {
+
+        // Arrange
+        LoginRequest request = new LoginRequest(
+                "het@example.com",
+                "Password123"
+        );
+
+        User user = new User();
+        user.setId(1L);
+        user.setEmail("het@example.com");
+        user.setPassword("encodedPassword");
+        user.setRole(Role.USER);
+
+        when(userRepository.findByEmail(request.email()))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches(
+                request.password(), user.getPassword()))
+                .thenReturn(true);
+
+        // Act
+        User result = authService.login(request);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals(user.getId(), result.getId());
+        assertEquals(user.getEmail(), result.getEmail());
+
+        verify(passwordEncoder).matches(
+                request.password(), user.getPassword());
     }
 }
