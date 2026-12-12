@@ -1,0 +1,27 @@
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Java build files
+target/
+*.class
+
+# Frontend dependencies and build
+node_modules/
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Generated test coverage
+coverage/
