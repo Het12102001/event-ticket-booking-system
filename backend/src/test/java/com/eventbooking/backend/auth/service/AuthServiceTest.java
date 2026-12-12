@@ -1,5 +1,6 @@
 package com.eventbooking.backend.auth.service;
-
+import com.eventbooking.backend.auth.dto.LoginResponse;
+import com.eventbooking.backend.security.JwtService;
 import com.eventbooking.backend.auth.dto.RegisterRequest;
 import com.eventbooking.backend.exception.DuplicateEmailException;
 import com.eventbooking.backend.user.entity.User;
@@ -155,4 +156,41 @@ class AuthServiceTest {
 
         verifyNoInteractions(passwordEncoder);
     }
+
+    @Test
+    void shouldReturnJwtTokenAfterSuccessfulLogin() {
+
+        // Arrange
+        LoginRequest request = new LoginRequest(
+                "het@example.com", "Password123");
+
+        User user = new User();
+        user.setEmail("het@example.com");
+        user.setPassword("encodedPassword");
+
+        when(userRepository.findByEmail(request.email()))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches(
+                request.password(), user.getPassword()))
+                .thenReturn(true);
+
+        JwtService jwtService = mock(JwtService.class);
+
+        when(jwtService.generateToken(user.getEmail()))
+                .thenReturn("generated-jwt-token");
+
+        AuthService service = new AuthService(
+                userRepository, passwordEncoder, jwtService);
+
+        // Act
+        LoginResponse response = service.login(request);
+
+        // Assert
+        assertEquals("generated-jwt-token", response.token());
+
+        verify(jwtService).generateToken(user.getEmail());
+    }
+
+
 }
