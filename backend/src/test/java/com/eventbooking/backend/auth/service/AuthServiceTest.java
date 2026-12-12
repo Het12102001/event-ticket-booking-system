@@ -1,5 +1,5 @@
 package com.eventbooking.backend.auth.service;
-
+import org.junit.jupiter.api.BeforeEach;
 import com.eventbooking.backend.auth.dto.RegisterRequest;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.enums.Role;
@@ -12,15 +12,23 @@ import static org.mockito.Mockito.*;
 
 class AuthServiceTest {
 
+    private UserRepository userRepository;
+    private PasswordEncoder passwordEncoder;
+    private AuthService authService;
+
+    @BeforeEach
+    void setUp() {
+        userRepository = mock(UserRepository.class);
+        passwordEncoder = mock(PasswordEncoder.class);
+
+        authService = new AuthService(
+                userRepository, passwordEncoder);
+    }
+
     @Test
     void shouldRegisterUserSuccessfully() {
 
         // Arrange
-        UserRepository userRepository = mock(UserRepository.class);
-        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
-
-        AuthService authService =
-                new AuthService(userRepository, passwordEncoder);
 
         RegisterRequest request = new RegisterRequest(
                 "Het",
@@ -55,12 +63,6 @@ class AuthServiceTest {
     void shouldRejectDuplicateEmail() {
 
         // Arrange
-        UserRepository userRepository = mock(UserRepository.class);
-        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
-
-        AuthService authService =
-                new AuthService(userRepository, passwordEncoder);
-
         RegisterRequest request = new RegisterRequest(
                 "Het",
                 "het@example.com",
