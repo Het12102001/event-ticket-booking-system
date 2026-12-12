@@ -62,4 +62,36 @@ class AuthIntegrationTest {
         assertTrue(passwordEncoder.matches(
                 "Password123", user.getPassword()));
     }
+
+    @Test
+    void shouldLoginWithoutAuthentication() throws Exception {
+
+        // Arrange
+        String registerBody = """
+            {
+                "name": "Login User",
+                "email": "login@example.com",
+                "password": "Password123"
+            }
+            """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody))
+                .andExpect(status().isCreated());
+
+        String loginBody = """
+            {
+                "email": "login@example.com",
+                "password": "Password123"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(loginBody))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+    }
 }
