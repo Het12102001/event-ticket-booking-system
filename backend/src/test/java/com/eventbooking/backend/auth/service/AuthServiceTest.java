@@ -50,4 +50,31 @@ class AuthServiceTest {
         verify(userRepository).save(any(User.class));
         verify(passwordEncoder).encode(request.password());
     }
+
+    @Test
+    void shouldRejectDuplicateEmail() {
+
+        // Arrange
+        UserRepository userRepository = mock(UserRepository.class);
+        PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+
+        AuthService authService =
+                new AuthService(userRepository, passwordEncoder);
+
+        RegisterRequest request = new RegisterRequest(
+                "Het",
+                "het@example.com",
+                "Password123"
+        );
+
+        when(userRepository.existsByEmail(request.email()))
+                .thenReturn(true);
+
+        // Act & Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> authService.register(request));
+
+        verify(userRepository, never()).save(any(User.class));
+        verifyNoInteractions(passwordEncoder);
+    }
 }
