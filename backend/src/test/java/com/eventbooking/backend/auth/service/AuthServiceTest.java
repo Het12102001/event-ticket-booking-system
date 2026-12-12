@@ -96,15 +96,11 @@ class AuthServiceTest {
 
         // Arrange
         LoginRequest request = new LoginRequest(
-                "het@example.com",
-                "Password123"
-        );
+                "het@example.com", "Password123");
 
         User user = new User();
-        user.setId(1L);
         user.setEmail("het@example.com");
         user.setPassword("encodedPassword");
-        user.setRole(Role.USER);
 
         when(userRepository.findByEmail(request.email()))
                 .thenReturn(Optional.of(user));
@@ -117,16 +113,18 @@ class AuthServiceTest {
                 .thenReturn("generated-jwt-token");
 
         // Act
-        LoginResponse result = authService.login(request);
+        LoginResponse response = authService.login(request);
 
         // Assert
-        assertNotNull(result);
-        assertEquals("generated-jwt-token", result.token());
+        assertNotNull(response);
+        assertEquals("generated-jwt-token", response.token());
 
         verify(userRepository).findByEmail(request.email());
 
         verify(passwordEncoder).matches(
                 request.password(), user.getPassword());
+
+        verify(jwtService).generateToken(user.getEmail());
     }
 
     @Test
@@ -170,35 +168,5 @@ class AuthServiceTest {
 
         verifyNoInteractions(passwordEncoder);
         verifyNoInteractions(jwtService);
-    }
-
-    @Test
-    void shouldReturnJwtTokenAfterSuccessfulLogin() {
-
-        // Arrange
-        LoginRequest request = new LoginRequest(
-                "het@example.com", "Password123");
-
-        User user = new User();
-        user.setEmail("het@example.com");
-        user.setPassword("encodedPassword");
-
-        when(userRepository.findByEmail(request.email()))
-                .thenReturn(Optional.of(user));
-
-        when(passwordEncoder.matches(
-                request.password(), user.getPassword()))
-                .thenReturn(true);
-
-        when(jwtService.generateToken(user.getEmail()))
-                .thenReturn("generated-jwt-token");
-
-        // Act
-        LoginResponse response = authService.login(request);
-
-        // Assert
-        assertEquals("generated-jwt-token", response.token());
-
-        verify(jwtService).generateToken(user.getEmail());
     }
 }
