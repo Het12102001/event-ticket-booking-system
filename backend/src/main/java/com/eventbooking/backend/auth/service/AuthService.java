@@ -23,6 +23,10 @@ public class AuthService {
 
     public User register(RegisterRequest request) {
 
+        if (userRepository.existsByEmail(request.email())) {
+            throw new IllegalArgumentException("Email already exists");
+        }
+
         User user = new User();
 
         user.setName(request.name());
