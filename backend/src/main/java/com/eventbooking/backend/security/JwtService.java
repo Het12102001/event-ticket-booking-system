@@ -35,4 +35,14 @@ public class JwtService {
                 .signWith(key, Jwts.SIG.HS256)
                 .compact();
     }
+
+    public String extractEmail(String token) {
+
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+    }
 }
