@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.eventbooking.backend.exception.DuplicateEmailException;
 import java.time.Instant;
-
+import com.eventbooking.backend.auth.dto.LoginRequest;
 @Service
 public class AuthService {
 
@@ -36,5 +36,20 @@ public class AuthService {
         user.setCreatedAt(Instant.now());
 
         return userRepository.save(user);
+    }
+
+    public User login(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Invalid credentials"));
+
+        if (!passwordEncoder.matches(
+                request.password(), user.getPassword())) {
+
+            throw new IllegalArgumentException("Invalid credentials");
+        }
+
+        return user;
     }
 }
