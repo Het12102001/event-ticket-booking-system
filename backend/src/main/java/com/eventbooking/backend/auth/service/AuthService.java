@@ -1,5 +1,6 @@
 package com.eventbooking.backend.auth.service;
-
+import com.eventbooking.backend.auth.dto.LoginResponse;
+import com.eventbooking.backend.security.JwtService;
 import com.eventbooking.backend.auth.dto.RegisterRequest;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.enums.Role;
@@ -10,17 +11,24 @@ import com.eventbooking.backend.exception.DuplicateEmailException;
 import java.time.Instant;
 import com.eventbooking.backend.exception.InvalidCredentialsException;
 import com.eventbooking.backend.auth.dto.LoginRequest;
+
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
+
 
     public User register(RegisterRequest request) {
 
@@ -39,7 +47,7 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    public User login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
 
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() ->
@@ -51,6 +59,8 @@ public class AuthService {
             throw new InvalidCredentialsException("Invalid credentials");
         }
 
-        return user;
+        String token = jwtService.generateToken(user.getEmail());
+
+        return new LoginResponse(token);
     }
 }

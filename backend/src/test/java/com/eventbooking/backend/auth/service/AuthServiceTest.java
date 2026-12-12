@@ -1,32 +1,40 @@
 package com.eventbooking.backend.auth.service;
+
+import com.eventbooking.backend.auth.dto.LoginRequest;
 import com.eventbooking.backend.auth.dto.LoginResponse;
-import com.eventbooking.backend.security.JwtService;
 import com.eventbooking.backend.auth.dto.RegisterRequest;
 import com.eventbooking.backend.exception.DuplicateEmailException;
+import com.eventbooking.backend.exception.InvalidCredentialsException;
+import com.eventbooking.backend.security.JwtService;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.enums.Role;
 import com.eventbooking.backend.user.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import com.eventbooking.backend.auth.dto.LoginRequest;
+
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import com.eventbooking.backend.exception.InvalidCredentialsException;
+
 class AuthServiceTest {
 
     private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
+    private JwtService jwtService;
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
+        jwtService = mock(JwtService.class);
 
         authService = new AuthService(
-                userRepository, passwordEncoder);
+                userRepository,
+                passwordEncoder,
+                jwtService);
     }
 
     @Test
@@ -105,13 +113,17 @@ class AuthServiceTest {
                 request.password(), user.getPassword()))
                 .thenReturn(true);
 
+        when(jwtService.generateToken(user.getEmail()))
+                .thenReturn("generated-jwt-token");
+
         // Act
-        User result = authService.login(request);
+        LoginResponse result = authService.login(request);
 
         // Assert
         assertNotNull(result);
-        assertEquals(user.getId(), result.getId());
-        assertEquals(user.getEmail(), result.getEmail());
+        assertEquals("generated-jwt-token", result.token());
+
+        verify(userRepository).findByEmail(request.email());
 
         verify(passwordEncoder).matches(
                 request.password(), user.getPassword());
@@ -138,6 +150,8 @@ class AuthServiceTest {
         // Act & Assert
         assertThrows(InvalidCredentialsException.class,
                 () -> authService.login(request));
+
+        verifyNoInteractions(jwtService);
     }
 
     @Test
@@ -155,6 +169,7 @@ class AuthServiceTest {
                 () -> authService.login(request));
 
         verifyNoInteractions(passwordEncoder);
+        verifyNoInteractions(jwtService);
     }
 
     @Test
@@ -175,22 +190,15 @@ class AuthServiceTest {
                 request.password(), user.getPassword()))
                 .thenReturn(true);
 
-        JwtService jwtService = mock(JwtService.class);
-
         when(jwtService.generateToken(user.getEmail()))
                 .thenReturn("generated-jwt-token");
 
-        AuthService service = new AuthService(
-                userRepository, passwordEncoder, jwtService);
-
         // Act
-        LoginResponse response = service.login(request);
+        LoginResponse response = authService.login(request);
 
         // Assert
         assertEquals("generated-jwt-token", response.token());
 
         verify(jwtService).generateToken(user.getEmail());
     }
-
-
 }
