@@ -126,4 +126,29 @@ class AuthControllerTest {
 
         verifyNoInteractions(authService);
     }
+
+    @Test
+    void shouldReturnConflictForDuplicateEmail() throws Exception {
+
+        // Arrange
+        when(authService.register(any(RegisterRequest.class)))
+                .thenThrow(new IllegalArgumentException(
+                        "Email already exists"));
+
+        String requestBody = """
+            {
+                "name": "Het",
+                "email": "het@example.com",
+                "password": "Password123"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message")
+                        .value("Email already exists"));
+    }
 }
