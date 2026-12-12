@@ -63,4 +63,67 @@ class AuthControllerTest {
 
         verify(authService).register(any(RegisterRequest.class));
     }
+
+    @Test
+    void shouldRejectInvalidEmail() throws Exception {
+
+        // Arrange
+        String requestBody = """
+            {
+                "name": "Het",
+                "email": "invalid-email",
+                "password": "Password123"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(authService);
+    }
+
+    @Test
+    void shouldRejectEmptyName() throws Exception {
+
+        // Arrange
+        String requestBody = """
+            {
+                "name": "",
+                "email": "het@example.com",
+                "password": "Password123"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(authService);
+    }
+
+    @Test
+    void shouldRejectShortPassword() throws Exception {
+
+        // Arrange
+        String requestBody = """
+            {
+                "name": "Het",
+                "email": "het@example.com",
+                "password": "123"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(authService);
+    }
 }
