@@ -1,5 +1,5 @@
 package com.eventbooking.backend.auth.controller;
-
+import com.eventbooking.backend.exception.InvalidCredentialsException;
 import com.eventbooking.backend.auth.dto.LoginRequest;
 import com.eventbooking.backend.auth.dto.LoginResponse;
 import com.eventbooking.backend.auth.dto.RegisterRequest;
@@ -180,5 +180,29 @@ class AuthControllerTest {
                         .value("generated-jwt-token"));
 
         verify(authService).login(any(LoginRequest.class));
+    }
+
+    @Test
+    void shouldRejectInvalidCredentials() throws Exception {
+
+        // Arrange
+        when(authService.login(any(LoginRequest.class)))
+                .thenThrow(new InvalidCredentialsException(
+                        "Invalid credentials"));
+
+        String requestBody = """
+            {
+                "email": "het@example.com",
+                "password": "WrongPassword"
+            }
+            """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message")
+                        .value("Invalid credentials"));
     }
 }
