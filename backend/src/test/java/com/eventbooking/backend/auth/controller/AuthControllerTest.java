@@ -2,6 +2,7 @@ package com.eventbooking.backend.auth.controller;
 
 import com.eventbooking.backend.auth.dto.RegisterRequest;
 import com.eventbooking.backend.auth.service.AuthService;
+import com.eventbooking.backend.exception.DuplicateEmailException;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
+import com.eventbooking.backend.exception.GlobalExceptionHandler;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -25,6 +26,7 @@ class AuthControllerTest {
 
         mockMvc = MockMvcBuilders
                 .standaloneSetup(new AuthController(authService))
+                .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
@@ -69,12 +71,12 @@ class AuthControllerTest {
 
         // Arrange
         String requestBody = """
-            {
-                "name": "Het",
-                "email": "invalid-email",
-                "password": "Password123"
-            }
-            """;
+                {
+                    "name": "Het",
+                    "email": "invalid-email",
+                    "password": "Password123"
+                }
+                """;
 
         // Act & Assert
         mockMvc.perform(post("/api/auth/register")
@@ -90,12 +92,12 @@ class AuthControllerTest {
 
         // Arrange
         String requestBody = """
-            {
-                "name": "",
-                "email": "het@example.com",
-                "password": "Password123"
-            }
-            """;
+                {
+                    "name": "",
+                    "email": "het@example.com",
+                    "password": "Password123"
+                }
+                """;
 
         // Act & Assert
         mockMvc.perform(post("/api/auth/register")
@@ -111,12 +113,12 @@ class AuthControllerTest {
 
         // Arrange
         String requestBody = """
-            {
-                "name": "Het",
-                "email": "het@example.com",
-                "password": "123"
-            }
-            """;
+                {
+                    "name": "Het",
+                    "email": "het@example.com",
+                    "password": "123"
+                }
+                """;
 
         // Act & Assert
         mockMvc.perform(post("/api/auth/register")
@@ -132,16 +134,16 @@ class AuthControllerTest {
 
         // Arrange
         when(authService.register(any(RegisterRequest.class)))
-                .thenThrow(new IllegalArgumentException(
+                .thenThrow(new DuplicateEmailException(
                         "Email already exists"));
 
         String requestBody = """
-            {
-                "name": "Het",
-                "email": "het@example.com",
-                "password": "Password123"
-            }
-            """;
+                {
+                    "name": "Het",
+                    "email": "het@example.com",
+                    "password": "Password123"
+                }
+                """;
 
         // Act & Assert
         mockMvc.perform(post("/api/auth/register")

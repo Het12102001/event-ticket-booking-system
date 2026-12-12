@@ -1,9 +1,11 @@
 package com.eventbooking.backend.auth.service;
-import org.junit.jupiter.api.BeforeEach;
+
 import com.eventbooking.backend.auth.dto.RegisterRequest;
+import com.eventbooking.backend.exception.DuplicateEmailException;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.enums.Role;
 import com.eventbooking.backend.user.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -29,7 +31,6 @@ class AuthServiceTest {
     void shouldRegisterUserSuccessfully() {
 
         // Arrange
-
         RegisterRequest request = new RegisterRequest(
                 "Het",
                 "het@example.com",
@@ -73,7 +74,7 @@ class AuthServiceTest {
                 .thenReturn(true);
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(DuplicateEmailException.class,
                 () -> authService.register(request));
 
         verify(userRepository, never()).save(any(User.class));

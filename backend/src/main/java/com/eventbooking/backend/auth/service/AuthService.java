@@ -6,7 +6,7 @@ import com.eventbooking.backend.user.enums.Role;
 import com.eventbooking.backend.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import com.eventbooking.backend.exception.DuplicateEmailException;
 import java.time.Instant;
 
 @Service
@@ -24,7 +24,7 @@ public class AuthService {
     public User register(RegisterRequest request) {
 
         if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email already exists");
+            throw new DuplicateEmailException("Email already exists");
         }
 
         User user = new User();
