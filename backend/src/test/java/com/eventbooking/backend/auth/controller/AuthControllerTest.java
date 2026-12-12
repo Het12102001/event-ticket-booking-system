@@ -1,0 +1,66 @@
+package com.eventbooking.backend.auth.controller;
+
+import com.eventbooking.backend.auth.dto.RegisterRequest;
+import com.eventbooking.backend.auth.service.AuthService;
+import com.eventbooking.backend.user.entity.User;
+import com.eventbooking.backend.user.enums.Role;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+class AuthControllerTest {
+
+    private MockMvc mockMvc;
+    private AuthService authService;
+
+    @BeforeEach
+    void setUp() {
+        authService = mock(AuthService.class);
+
+        mockMvc = MockMvcBuilders
+                .standaloneSetup(new AuthController(authService))
+                .build();
+    }
+
+    @Test
+    void shouldRegisterUserSuccessfully() throws Exception {
+
+        // Arrange
+        User user = new User();
+        user.setId(1L);
+        user.setName("Het");
+        user.setEmail("het@example.com");
+        user.setPassword("encodedPassword");
+        user.setRole(Role.USER);
+
+        when(authService.register(any(RegisterRequest.class)))
+                .thenReturn(user);
+
+        String requestBody = """
+                {
+                    "name": "Het",
+                    "email": "het@example.com",
+                    "password": "Password123"
+                }
+                """;
+
+        // Act & Assert
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Het"))
+                .andExpect(jsonPath("$.email").value("het@example.com"))
+                .andExpect(jsonPath("$.role").value("USER"))
+                .andExpect(jsonPath("$.password").doesNotHaveJsonPath());
+
+        verify(authService).register(any(RegisterRequest.class));
+    }
+}
