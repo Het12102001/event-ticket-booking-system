@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: gatepass
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    autoDeployTrigger: checksPass
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: gatepass-postgres
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: gatepass-postgres
+          property: port
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: gatepass-postgres
+          property: database
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: gatepass-postgres
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: gatepass-postgres
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: "3600000"
+
+databases:
+  - name: gatepass-postgres
+    databaseName: gatepass
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    ipAllowList: []

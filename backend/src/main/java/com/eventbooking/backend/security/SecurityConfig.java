@@ -34,6 +34,8 @@ public class SecurityConfig {
                             response.setStatus(HttpStatus.UNAUTHORIZED.value());
                         }))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/", "/index.html", "/assets/**",
+                                "/actuator/health/readiness").permitAll()
                         .requestMatchers(
                                 "/api/auth/register",
                                 "/api/auth/login"

@@ -52,6 +52,10 @@ Sign out and sign back in to see **Admin events**.
 
 Run `.\mvnw.cmd test` from `backend` with Docker running. From `frontend`, run `npm.cmd test` and `npm.cmd run build`. The [test report](reports/test-report.md) records the final results and browser coverage.
 
+## CI/CD
+
+GitHub Actions checks both applications and tests the deployment image. See [CI/CD and Render setup](reports/ci-cd.md) for the first deployment and how later commits deploy automatically.
+
 ## My AI Usage
 
 ChatGPT helped plan the implementation and work through the assessment requirements. OpenAI Codex inspected the local repository, wrote tests and application code in small steps, ran the suites, debugged failures, and exercised the application in a browser. AI-assisted commits include a co-author trailer.

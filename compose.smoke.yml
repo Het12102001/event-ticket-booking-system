@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: gatepass_smoke
+      POSTGRES_USER: gatepass_smoke
+      POSTGRES_PASSWORD: local-smoke-only
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "gatepass_smoke", "-d", "gatepass_smoke"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    mem_limit: 512m
+    environment:
+      PORT: "8080"
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: gatepass_smoke
+      POSTGRES_USER: gatepass_smoke
+      POSTGRES_PASSWORD: local-smoke-only
+      JWT_SECRET: YXV0aC1zbW9rZS10ZXN0LWtleS10aGF0LWlzLW5vdC1mb3ItcHJvZA==
+      JWT_EXPIRATION: "3600000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1::8080"

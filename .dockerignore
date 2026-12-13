@@ -1,0 +1,14 @@
+.git
+.github
+.agents
+.aws
+.codex
+**/.env
+**/.env.*
+**/.npmrc
+**/node_modules
+**/dist
+**/target
+prompts
+reports
+screenshots
