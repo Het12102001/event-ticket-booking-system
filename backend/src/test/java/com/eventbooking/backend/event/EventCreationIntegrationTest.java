@@ -138,6 +138,29 @@ class EventCreationIntegrationTest {
         mockMvc.perform(get("/api/events")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void adminCanListPastAndUpcomingEventsForManagement() throws Exception {
+        String admin = bearerFor(Role.ADMIN);
+        Instant now = Instant.now();
+        createEvent(admin, eventAt("ADMIN-PAST", now.minus(1, ChronoUnit.DAYS)))
+                .andExpect(status().isCreated());
+        createEvent(admin, eventAt("ADMIN-FUTURE", now.plus(1, ChronoUnit.DAYS)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/events/admin").header(HttpHeaders.AUTHORIZATION, admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].eventCode").value("ADMIN-FUTURE"))
+                .andExpect(jsonPath("$[1].eventCode").value("ADMIN-PAST"));
+    }
+
+    @Test
+    void rejectsRegularUserFromManagementListing() throws Exception {
+        mockMvc.perform(get("/api/events/admin")
+                        .header(HttpHeaders.AUTHORIZATION, bearerFor(Role.USER)))
+                .andExpect(status().isForbidden());
+    }
+
     private String eventAt(String code, Instant dateTime) {
         return EVENT_BODY.replace("JAZZ-01", code)
                 .replace("2035-06-14T18:00:00Z", dateTime.toString());
