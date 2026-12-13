@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -15,6 +16,7 @@ import static lombok.AccessLevel.PROTECTED;
 
 @Entity
 @Table(name = "events")
+@DynamicUpdate
 @Getter
 @NoArgsConstructor(access = PROTECTED)
 public class Event {
@@ -32,12 +34,17 @@ public class Event {
 
     Event(String eventCode, String name, String venue, String category, Instant dateTime,
           BigDecimal ticketPrice, int seatsAvailable) {
-        this.eventCode = eventCode;
-        this.name = name;
-        this.venue = venue;
-        this.category = category;
+        updateDetails(eventCode, name, venue, category, dateTime, ticketPrice);
+        this.seatsAvailable = seatsAvailable;
+    }
+
+    void updateDetails(String eventCode, String name, String venue, String category,
+                       Instant dateTime, BigDecimal ticketPrice) {
+        this.eventCode = eventCode.strip();
+        this.name = name.strip();
+        this.venue = venue.strip();
+        this.category = category.strip();
         this.dateTime = dateTime;
         this.ticketPrice = ticketPrice;
-        this.seatsAvailable = seatsAvailable;
     }
 }

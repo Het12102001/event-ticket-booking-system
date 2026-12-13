@@ -1,6 +1,7 @@
 package com.eventbooking.backend.event;
 
 import com.eventbooking.backend.exception.DuplicateEventCodeException;
+import com.eventbooking.backend.exception.EventNotFoundException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
@@ -9,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -73,9 +75,21 @@ public class EventService {
     }
 
     public Event create(CreateEventRequest request) {
-        var event = new Event(request.eventCode().strip(), request.name().strip(),
-                request.venue().strip(), request.category().strip(), request.dateTime(),
+        var event = new Event(request.eventCode(), request.name(), request.venue(),
+                request.category(), request.dateTime(),
                 request.ticketPrice(), request.seatsAvailable().intValueExact());
+        return saveEvent(event);
+    }
+
+    @Transactional
+    public Event update(Long id, UpdateEventRequest request) {
+        Event event = eventRepository.findById(id).orElseThrow(EventNotFoundException::new);
+        event.updateDetails(request.eventCode(), request.name(), request.venue(),
+                request.category(), request.dateTime(), request.ticketPrice());
+        return saveEvent(event);
+    }
+
+    private Event saveEvent(Event event) {
         try {
             return eventRepository.saveAndFlush(event);
         } catch (DataIntegrityViolationException exception) {
