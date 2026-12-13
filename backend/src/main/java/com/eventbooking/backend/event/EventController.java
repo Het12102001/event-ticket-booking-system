@@ -53,6 +53,12 @@ public class EventController {
         return EventResponse.from(eventService.update(id, request));
     }
 
+    @PostMapping("/{id}/add-seats")
+    @PreAuthorize("hasRole('ADMIN')")
+    public EventResponse addSeats(@PathVariable Long id, @Valid @RequestBody AddSeatsRequest request) {
+        return EventResponse.from(eventService.addSeats(id, request.seats().intValueExact()));
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)

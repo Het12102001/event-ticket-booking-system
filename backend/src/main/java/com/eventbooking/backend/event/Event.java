@@ -51,4 +51,8 @@ public class Event {
     void reserveSeats(int quantity) {
         this.seatsAvailable -= quantity;
     }
+
+    void addSeats(int quantity) {
+        this.seatsAvailable += quantity;
+    }
 }

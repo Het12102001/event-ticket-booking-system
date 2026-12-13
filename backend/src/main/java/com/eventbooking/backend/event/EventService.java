@@ -92,6 +92,19 @@ public class EventService {
     }
 
     @Transactional
+    public Event addSeats(Long id, int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Seat quantity must be positive");
+        }
+        Event event = findForInventoryUpdate(id);
+        if (quantity > Integer.MAX_VALUE - event.getSeatsAvailable()) {
+            throw new EventConflictException("Available seats would exceed the supported limit");
+        }
+        event.addSeats(quantity);
+        return saveEvent(event);
+    }
+
+    @Transactional
     public void delete(Long id) {
         try {
             if (eventRepository.deleteEventById(id) == 0) {
@@ -110,7 +123,7 @@ public class EventService {
         if (quantity < 1) {
             throw new IllegalArgumentException("Ticket quantity must be positive");
         }
-        Event event = eventRepository.findByIdForUpdate(id).orElseThrow(EventNotFoundException::new);
+        Event event = findForInventoryUpdate(id);
         if (!event.getDateTime().isAfter(Instant.now())) {
             throw new EventConflictException("Event has already started");
         }
@@ -119,6 +132,10 @@ public class EventService {
         }
         event.reserveSeats(quantity);
         return event;
+    }
+
+    private Event findForInventoryUpdate(Long id) {
+        return eventRepository.findByIdForUpdate(id).orElseThrow(EventNotFoundException::new);
     }
 
     private Event saveEvent(Event event) {
