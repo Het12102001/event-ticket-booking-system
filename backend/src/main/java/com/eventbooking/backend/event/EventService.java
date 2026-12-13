@@ -5,6 +5,9 @@ import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.List;
+
 @Service
 public class EventService {
 
@@ -12,6 +15,10 @@ public class EventService {
 
     EventService(EventRepository eventRepository) {
         this.eventRepository = eventRepository;
+    }
+
+    public List<Event> listUpcoming() {
+        return eventRepository.findByDateTimeAfterOrderByDateTimeAscIdAsc(Instant.now());
     }
 
     public Event create(CreateEventRequest request) {
