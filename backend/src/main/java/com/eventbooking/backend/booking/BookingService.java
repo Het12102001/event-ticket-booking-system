@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 
 @Service
 public class BookingService {
@@ -20,6 +21,13 @@ public class BookingService {
         this.bookingRepository = bookingRepository;
         this.eventService = eventService;
         this.userRepository = userRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<BookingResponse> listForUser(String email) {
+        return bookingRepository.findByUserEmailOrderByBookedAtDescIdDesc(email).stream()
+                .map(BookingResponse::from)
+                .toList();
     }
 
     @Transactional
