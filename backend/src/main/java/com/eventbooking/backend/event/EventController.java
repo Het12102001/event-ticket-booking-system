@@ -3,6 +3,7 @@ package com.eventbooking.backend.event;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -50,5 +51,12 @@ public class EventController {
     @PreAuthorize("hasRole('ADMIN')")
     public EventResponse update(@PathVariable Long id, @Valid @RequestBody UpdateEventRequest request) {
         return EventResponse.from(eventService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        eventService.delete(id);
     }
 }

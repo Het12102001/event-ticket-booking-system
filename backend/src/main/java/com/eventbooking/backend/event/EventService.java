@@ -89,6 +89,13 @@ public class EventService {
         return saveEvent(event);
     }
 
+    @Transactional
+    public void delete(Long id) {
+        if (eventRepository.deleteEventById(id) == 0) {
+            throw new EventNotFoundException();
+        }
+    }
+
     private Event saveEvent(Event event) {
         try {
             return eventRepository.saveAndFlush(event);
