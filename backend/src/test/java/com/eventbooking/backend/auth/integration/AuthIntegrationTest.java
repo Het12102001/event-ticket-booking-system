@@ -3,14 +3,18 @@ package com.eventbooking.backend.auth.integration;
 import com.eventbooking.backend.TestcontainersConfiguration;
 import com.eventbooking.backend.user.entity.User;
 import com.eventbooking.backend.user.repository.UserRepository;
+import com.eventbooking.backend.security.JwtService;
+import com.eventbooking.backend.security.TestProtectedController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -18,7 +22,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({
+        TestcontainersConfiguration.class,
+        TestProtectedController.class
+})
+@Transactional
 class AuthIntegrationTest {
 
     @Autowired
@@ -29,6 +37,9 @@ class AuthIntegrationTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private JwtService jwtService;
 
     @Test
     void shouldRegisterUserWithoutAuthentication() throws Exception {
@@ -68,12 +79,12 @@ class AuthIntegrationTest {
 
         // Arrange
         String registerBody = """
-            {
-                "name": "Login User",
-                "email": "login@example.com",
-                "password": "Password123"
-            }
-            """;
+                {
+                    "name": "Login User",
+                    "email": "login@example.com",
+                    "password": "Password123"
+                }
+                """;
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -81,11 +92,11 @@ class AuthIntegrationTest {
                 .andExpect(status().isCreated());
 
         String loginBody = """
-            {
-                "email": "login@example.com",
-                "password": "Password123"
-            }
-            """;
+                {
+                    "email": "login@example.com",
+                    "password": "Password123"
+                }
+                """;
 
         // Act & Assert
         mockMvc.perform(post("/api/auth/login")
@@ -93,5 +104,40 @@ class AuthIntegrationTest {
                         .content(loginBody))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty());
+    }
+
+    @Test
+    void shouldAccessProtectedEndpointWithValidToken() throws Exception {
+
+        // Arrange
+        String registerBody = """
+                {
+                    "name": "JWT User",
+                    "email": "jwt@example.com",
+                    "password": "Password123"
+                }
+                """;
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(registerBody))
+                .andExpect(status().isCreated());
+
+        String token = jwtService.generateToken("jwt@example.com");
+
+        // Act & Assert
+        mockMvc.perform(get("/api/test/protected")
+                        .header(HttpHeaders.AUTHORIZATION,
+                                "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Authenticated"));
+    }
+
+    @Test
+    void shouldRejectProtectedEndpointWithoutToken() throws Exception {
+
+        // Act & Assert
+        mockMvc.perform(get("/api/test/protected"))
+                .andExpect(status().isForbidden());
     }
 }
