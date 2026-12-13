@@ -2,6 +2,7 @@ package com.eventbooking.backend.auth.integration;
 
 import com.eventbooking.backend.TestcontainersConfiguration;
 import com.eventbooking.backend.user.entity.User;
+import com.eventbooking.backend.user.enums.Role;
 import com.eventbooking.backend.user.repository.UserRepository;
 import com.eventbooking.backend.security.JwtService;
 import com.eventbooking.backend.security.TestProtectedController;
@@ -138,6 +139,45 @@ class AuthIntegrationTest {
 
         // Act & Assert
         mockMvc.perform(get("/api/test/protected"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectProtectedEndpointWithInvalidToken() throws Exception {
+        mockMvc.perform(get("/api/test/protected")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer invalid-token"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void shouldRejectUserFromAdminEndpoint() throws Exception {
+        mockMvc.perform(get("/api/test/admin")
+                        .header(HttpHeaders.AUTHORIZATION, bearerTokenFor(Role.USER)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldAllowAdminToAccessAdminEndpoint() throws Exception {
+        mockMvc.perform(get("/api/test/admin")
+                        .header(HttpHeaders.AUTHORIZATION, bearerTokenFor(Role.ADMIN)))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Admin"));
+    }
+
+    private String bearerTokenFor(Role role) throws Exception {
+        String email = "role@example.com";
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                    "name": "Role Test User",
+                                    "email": "role@example.com",
+                                    "password": "Password123"
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        User user = userRepository.findByEmail(email).orElseThrow();
+        user.setRole(role);
+        return "Bearer " + jwtService.generateToken(email);
     }
 }
