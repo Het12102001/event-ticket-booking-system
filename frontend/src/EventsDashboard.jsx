@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { listEvents } from './api/events.js';
+import { searchEvents } from './api/events.js';
+import EventSearchForm from './EventSearchForm.jsx';
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric' });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'short' });
@@ -45,10 +46,12 @@ export default function EventsDashboard({ session, onSessionEnd }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [filters, setFilters] = useState({});
+  const filtered = Object.keys(filters).length > 0;
 
   useEffect(() => {
     const controller = new AbortController();
-    listEvents(session.token, controller.signal)
+    searchEvents(session.token, filters, controller.signal)
       .then((upcoming) => {
         if (controller.signal.aborted) return;
         setEvents(upcoming);
@@ -64,7 +67,13 @@ export default function EventsDashboard({ session, onSessionEnd }) {
         setLoading(false);
       });
     return () => controller.abort();
-  }, [attempt, onSessionEnd, session.token]);
+  }, [attempt, filters, onSessionEnd, session.token]);
+
+  function applyFilters(nextFilters) {
+    setError('');
+    setLoading(true);
+    setFilters(nextFilters);
+  }
 
   function retry() {
     setError('');
@@ -91,8 +100,11 @@ export default function EventsDashboard({ session, onSessionEnd }) {
             <h1>Upcoming events</h1>
           </div>
         </div>
+        <div className="dashboard-width">
+          <EventSearchForm onSearch={applyFilters} />
+        </div>
         <section className="dashboard-width dashboard-results" aria-label="Upcoming events" aria-busy={loading}>
-          {loading && <p className="dashboard-state" role="status">Loading upcoming events…</p>}
+          {loading && <p className="dashboard-state" role="status">{filtered ? 'Searching events…' : 'Loading upcoming events…'}</p>}
           {!loading && error && (
             <div className="dashboard-state">
               <p role="alert">{error}</p>
@@ -100,7 +112,7 @@ export default function EventsDashboard({ session, onSessionEnd }) {
             </div>
           )}
           {!loading && !error && events.length === 0 && (
-            <p className="dashboard-state">No upcoming events yet.</p>
+            <p className="dashboard-state">{filtered ? 'No events match these filters.' : 'No upcoming events yet.'}</p>
           )}
           {!loading && !error && events.length > 0 && (
             <ul className="event-grid grid" role="list">{events.map((event) => <EventCard key={event.id} event={event} />)}</ul>

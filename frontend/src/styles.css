@@ -119,6 +119,31 @@
   letter-spacing: -.06em;
 }
 .dashboard-results { padding-block: 2rem 4rem; }
+.event-search-form {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #ddded3;
+  border-radius: .65rem;
+  background: #fffefa;
+}
+.event-search-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.event-search-name { grid-column: span 2; }
+.event-search-form label { display: grid; gap: .35rem; font-size: .88rem; font-weight: 650; }
+.event-search-form input {
+  min-width: 0;
+  width: 100%;
+  padding: .55rem .65rem;
+  border: 1px solid #cecec1;
+  border-radius: .45rem;
+  background: #fffefa;
+  font: inherit;
+  font-weight: 450;
+}
+.event-search-form input:focus-visible, .event-search-form button:focus-visible {
+  outline: 2px solid #50692b;
+  outline-offset: 3px;
+}
+.event-search-actions .primary-button { padding: .55rem .85rem; }
 .dashboard-state { border: 1px solid #ddded3; border-radius: .65rem; padding: 2rem; background: #fffefa; }
 .event-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.2rem; }
 .event-card {
@@ -148,4 +173,10 @@
   .brand-message { font-size: clamp(2.35rem, 8.7vw, 3.4rem); }
   .brand-message br { display: none; }
   .account-panel { align-items: start; }
+  .event-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 380px) {
+  .event-search-grid { grid-template-columns: minmax(0, 1fr); }
+  .event-search-name { grid-column: auto; }
 }

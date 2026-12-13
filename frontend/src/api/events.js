@@ -1,9 +1,9 @@
 const loadError = 'Could not load events. Try again in a moment.';
 
-export async function listEvents(token, signal) {
+async function fetchEvents(path, token, signal) {
   let response;
   try {
-    response = await fetch('/api/events', {
+    response = await fetch(path, {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
       signal,
@@ -22,4 +22,13 @@ export async function listEvents(token, signal) {
   const events = await response.json().catch(() => null);
   if (!Array.isArray(events)) throw new Error(loadError);
   return events;
+}
+
+export function listEvents(token, signal) {
+  return fetchEvents('/api/events', token, signal);
+}
+
+export function searchEvents(token, filters, signal) {
+  const query = new URLSearchParams(filters).toString();
+  return query ? fetchEvents(`/api/events/search?${query}`, token, signal) : listEvents(token, signal);
 }
