@@ -162,7 +162,7 @@ class AuthControllerTest {
 
         // Arrange
         when(authService.login(any(LoginRequest.class)))
-                .thenReturn(new LoginResponse("generated-jwt-token"));
+                .thenReturn(new LoginResponse("generated-jwt-token", Role.USER));
 
         String requestBody = """
                 {

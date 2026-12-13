@@ -33,6 +33,10 @@ public class EventService {
         return eventRepository.findByDateTimeAfterOrderByDateTimeAscIdAsc(Instant.now());
     }
 
+    public List<Event> listManagedEvents() {
+        return eventRepository.findAll(Sort.by(Sort.Direction.DESC, "dateTime", "id"));
+    }
+
     public List<Event> search(EventSearchRequest filters) {
         Instant now = Instant.now();
         Specification<Event> matchesFilters = (event, query, criteria) -> {

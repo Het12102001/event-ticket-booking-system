@@ -33,6 +33,14 @@ public class EventController {
                 .toList();
     }
 
+    @GetMapping("/admin")
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<EventResponse> listManagedEvents() {
+        return eventService.listManagedEvents().stream()
+                .map(EventResponse::from)
+                .toList();
+    }
+
     @GetMapping("/search")
     public List<EventResponse> search(@Valid @ModelAttribute EventSearchRequest filters) {
         return eventService.search(filters).stream()
