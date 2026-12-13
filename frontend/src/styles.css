@@ -99,6 +99,13 @@
 .dashboard-width { width: min(100% - 3rem, 74rem); margin-inline: auto; }
 .dashboard-header { padding-block: 1.1rem; border-bottom: 1px solid #ddded3; background: #fffefa; }
 .dashboard-account { color: #4f5345; font-size: .88rem; overflow-wrap: anywhere; }
+.shell-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+.main-nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+.main-nav button { padding: .48rem .72rem; color: #34491b; border-radius: .45rem; font-size: .9rem; cursor: pointer; }
+.main-nav button:hover, .main-nav [aria-current="page"] { background: #e9efd8; }
+.main-nav [aria-current="page"] { font-weight: 750; }
+.dashboard button:focus-visible { outline: 2px solid #50692b; outline-offset: 3px; }
+.dashboard button:disabled { opacity: .56; cursor: not-allowed; }
 .secondary-button {
   padding: .52rem .8rem;
   border: 1px solid #a8ae99;
@@ -166,6 +173,31 @@
 .event-card-footer small { color: #5b5d51; }
 .seat-status { color: #354b20; font-size: .82rem; font-weight: 700; }
 .sold-out { color: #862e2e; }
+.event-booking { padding: 0 1.15rem 1.15rem; }
+.event-booking .primary-button, .dashboard-results > .primary-button { padding: .55rem .85rem; }
+.ticket-form { display: grid; gap: .55rem; }
+.ticket-form label, .ticket-quantity { display: grid; width: min(100%, 12rem); gap: .25rem; font-size: .9rem; font-weight: 650; }
+.ticket-form input { width: 100%; padding: .4rem .6rem; border: 1px solid #cecec1; border-radius: .45rem; }
+.record-list { display: grid; gap: .85rem; }
+.record-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid #ddded3;
+  border-radius: .65rem;
+  background: #fffefa;
+  overflow-wrap: anywhere;
+}
+.record-card h2, .admin-editor h2 { font-size: 1.25rem; font-weight: 740; letter-spacing: -.025em; }
+.record-card p, .record-card small { color: #4f5345; }
+.record-card .record-status { color: #354b20; font-size: .8rem; font-weight: 750; text-transform: uppercase; }
+.record-card .record-cancelled, .danger-button { color: #862e2e; }
+.record-actions { display: grid; gap: .45rem; justify-items: start; }
+.record-toolbar { display: flex; flex-wrap: wrap; }
+.ticket-form input:focus-visible { outline: 2px solid #50692b; outline-offset: 3px; }
 
 @media (max-width: 720px) {
   .app-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { login, register } from './api/auth.js';
-import EventsDashboard from './EventsDashboard.jsx';
+import SignedInApp from './SignedInApp.jsx';
 import { loadSession, saveSession } from './session.js';
 
 export default function App() {
@@ -33,7 +33,7 @@ export default function App() {
       } else {
         const result = await login(credentials);
         if (!result?.token) throw new Error('Sign-in returned no session. Try again.');
-        const nextSession = { email: credentials.email, token: result.token };
+        const nextSession = { email: credentials.email, token: result.token, role: result.role };
         saveSession(nextSession);
         setSession(nextSession);
       }
@@ -53,7 +53,7 @@ export default function App() {
   }, []);
 
   if (session) {
-    return <EventsDashboard session={session} onSessionEnd={endSession} />;
+    return <SignedInApp session={session} onSessionEnd={endSession} />;
   }
 
   return (

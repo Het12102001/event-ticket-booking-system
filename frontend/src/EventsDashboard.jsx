@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
 import { searchEvents } from './api/events.js';
 import EventSearchForm from './EventSearchForm.jsx';
+import { formatPrice, formatSchedule } from './format.js';
+import TicketForm from './TicketForm.jsx';
+import { useCurrentTime } from './useCurrentTime.js';
+import { expiredSessionMessage } from './useRemoteList.js';
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric' });
 const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'short' });
-const scheduleFormat = new Intl.DateTimeFormat(undefined, {
-  weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
-  hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-});
-const priceFormat = new Intl.NumberFormat(undefined, {
-  minimumFractionDigits: 2, maximumFractionDigits: 2,
-});
-
-function EventCard({ event }) {
+function EventCard({ event, ...bookingProps }) {
   const soldOut = event.seatsAvailable === 0;
   const start = new Date(event.dateTime);
   return (
@@ -27,16 +23,17 @@ function EventCard({ event }) {
       <div className="event-card-body grow">
         <h2>{event.name}</h2>
         <p>{event.venue}</p>
-        <time dateTime={event.dateTime}>{scheduleFormat.format(start)}</time>
+        <time dateTime={event.dateTime}>{formatSchedule(event.dateTime)}</time>
       </div>
       <div className="event-card-footer flex items-center justify-between gap-3">
-        <div><strong>{event.ticketPrice === 0 ? 'Free' : priceFormat.format(event.ticketPrice)}</strong>
+        <div><strong>{formatPrice(event.ticketPrice)}</strong>
           {event.ticketPrice !== 0 && <small> per ticket</small>}
         </div>
         <span className={soldOut ? 'seat-status sold-out' : 'seat-status'}>
           {soldOut ? 'Sold out' : `${event.seatsAvailable.toLocaleString()} ${event.seatsAvailable === 1 ? 'seat' : 'seats'} left`}
         </span>
       </div>
+      <TicketForm event={event} {...bookingProps} />
     </li>
   );
 }
@@ -47,6 +44,8 @@ export default function EventsDashboard({ session, onSessionEnd }) {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [filters, setFilters] = useState({});
+  const [notice, setNotice] = useState('');
+  const now = useCurrentTime();
   const filtered = Object.keys(filters).length > 0;
 
   useEffect(() => {
@@ -60,7 +59,7 @@ export default function EventsDashboard({ session, onSessionEnd }) {
       .catch((failure) => {
         if (controller.signal.aborted) return;
         if (failure.status === 401) {
-          onSessionEnd('Your session expired. Please sign in again.');
+          onSessionEnd(expiredSessionMessage);
           return;
         }
         setError(failure.message);
@@ -70,6 +69,7 @@ export default function EventsDashboard({ session, onSessionEnd }) {
   }, [attempt, filters, onSessionEnd, session.token]);
 
   function applyFilters(nextFilters) {
+    setNotice('');
     setError('');
     setLoading(true);
     setFilters(nextFilters);
@@ -81,19 +81,12 @@ export default function EventsDashboard({ session, onSessionEnd }) {
     setAttempt((previous) => previous + 1);
   }
 
+  function booked(booking) {
+    setNotice(`Booking confirmed for ${booking.eventName}. ${booking.tickets} ${booking.tickets === 1 ? 'ticket' : 'tickets'} booked.`);
+    retry();
+  }
+
   return (
-    <div className="dashboard min-h-screen">
-      <header className="dashboard-header">
-        <div className="dashboard-width flex flex-wrap items-center justify-between gap-3">
-          <div className="wordmark flex items-center gap-3">
-            <span className="brand-mark" aria-hidden="true" /> Gatepass
-          </div>
-          <div className="dashboard-account flex flex-wrap items-center gap-3">
-            <span>{session.email}</span>
-            <button className="secondary-button" type="button" onClick={() => onSessionEnd()}>Sign out</button>
-          </div>
-        </div>
-      </header>
       <main>
         <div className="dashboard-hero">
           <div className="dashboard-width">
@@ -102,6 +95,7 @@ export default function EventsDashboard({ session, onSessionEnd }) {
         </div>
         <div className="dashboard-width">
           <EventSearchForm onSearch={applyFilters} />
+          {notice && <p className="message success-message" role="status">{notice}</p>}
         </div>
         <section className="dashboard-width dashboard-results" aria-label="Upcoming events" aria-busy={loading}>
           {loading && <p className="dashboard-state" role="status">{filtered ? 'Searching events…' : 'Loading upcoming events…'}</p>}
@@ -115,10 +109,12 @@ export default function EventsDashboard({ session, onSessionEnd }) {
             <p className="dashboard-state">{filtered ? 'No events match these filters.' : 'No upcoming events yet.'}</p>
           )}
           {!loading && !error && events.length > 0 && (
-            <ul className="event-grid grid" role="list">{events.map((event) => <EventCard key={event.id} event={event} />)}</ul>
+            <ul className="event-grid grid" role="list">
+              {events.map((event) => <EventCard key={event.id} event={event} now={now}
+                token={session.token} onBooked={booked} onSessionEnd={onSessionEnd} />)}
+            </ul>
           )}
         </section>
       </main>
-    </div>
   );
 }
