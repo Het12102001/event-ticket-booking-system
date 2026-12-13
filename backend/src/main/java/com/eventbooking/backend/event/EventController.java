@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +26,13 @@ public class EventController {
     @GetMapping
     public List<EventResponse> listUpcoming() {
         return eventService.listUpcoming().stream()
+                .map(EventResponse::from)
+                .toList();
+    }
+
+    @GetMapping("/search")
+    public List<EventResponse> search(@Valid @ModelAttribute EventSearchRequest filters) {
+        return eventService.search(filters).stream()
                 .map(EventResponse::from)
                 .toList();
     }

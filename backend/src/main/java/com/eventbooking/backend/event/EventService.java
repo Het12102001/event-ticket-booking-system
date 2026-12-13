@@ -1,11 +1,19 @@
 package com.eventbooking.backend.event;
 
 import com.eventbooking.backend.exception.DuplicateEventCodeException;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -19,6 +27,49 @@ public class EventService {
 
     public List<Event> listUpcoming() {
         return eventRepository.findByDateTimeAfterOrderByDateTimeAscIdAsc(Instant.now());
+    }
+
+    public List<Event> search(EventSearchRequest filters) {
+        Instant now = Instant.now();
+        Specification<Event> matchesFilters = (event, query, criteria) -> {
+            List<Predicate> conditions = new ArrayList<>();
+            Expression<Instant> dateTime = event.get("dateTime");
+            conditions.add(criteria.greaterThan(dateTime, now));
+
+            if (filters.name() != null && !filters.name().isBlank()) {
+                conditions.add(containsIgnoreCase(criteria, event.get("name"), filters.name()));
+            }
+            if (filters.venue() != null && !filters.venue().isBlank()) {
+                conditions.add(containsIgnoreCase(criteria, event.get("venue"), filters.venue()));
+            }
+            if (filters.category() != null && !filters.category().isBlank()) {
+                conditions.add(criteria.equal(criteria.lower(event.get("category")),
+                        criteria.lower(criteria.literal(filters.category().strip()))));
+            }
+            if (filters.startDate() != null) {
+                Instant start = filters.startDate().atStartOfDay().toInstant(ZoneOffset.UTC);
+                conditions.add(criteria.greaterThanOrEqualTo(dateTime, start));
+            }
+            if (filters.endDate() != null) {
+                Instant endExclusive = filters.endDate().atStartOfDay().toInstant(ZoneOffset.UTC)
+                        .plus(1, ChronoUnit.DAYS);
+                conditions.add(criteria.lessThan(dateTime, endExclusive));
+            }
+            if (filters.minPrice() != null) {
+                conditions.add(criteria.ge(event.get("ticketPrice"), filters.minPrice()));
+            }
+            if (filters.maxPrice() != null) {
+                conditions.add(criteria.le(event.get("ticketPrice"), filters.maxPrice()));
+            }
+
+            return criteria.and(conditions.toArray(Predicate[]::new));
+        };
+        return eventRepository.findAll(matchesFilters, Sort.by("dateTime", "id"));
+    }
+
+    private Predicate containsIgnoreCase(CriteriaBuilder criteria, Expression<String> field, String text) {
+        return criteria.gt(criteria.locate(criteria.lower(field),
+                criteria.lower(criteria.literal(text.strip()))), 0);
     }
 
     public Event create(CreateEventRequest request) {
