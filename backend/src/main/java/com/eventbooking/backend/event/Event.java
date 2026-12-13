@@ -30,7 +30,7 @@ public class Event {
     private String category;
     private Instant dateTime;
     private BigDecimal ticketPrice;
-    private int seatsAvailable;
+    private long seatsAvailable;
 
     Event(String eventCode, String name, String venue, String category, Instant dateTime,
           BigDecimal ticketPrice, int seatsAvailable) {
@@ -53,6 +53,6 @@ public class Event {
     }
 
     void addSeats(int quantity) {
-        this.seatsAvailable += quantity;
+        this.seatsAvailable = Math.addExact(this.seatsAvailable, quantity);
     }
 }

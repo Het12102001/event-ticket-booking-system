@@ -1,0 +1,1 @@
+ALTER TABLE events ALTER COLUMN seats_available TYPE BIGINT;

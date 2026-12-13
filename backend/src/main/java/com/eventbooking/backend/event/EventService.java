@@ -124,14 +124,25 @@ public class EventService {
             throw new IllegalArgumentException("Ticket quantity must be positive");
         }
         Event event = findForInventoryUpdate(id);
-        if (!event.getDateTime().isAfter(Instant.now())) {
-            throw new EventConflictException("Event has already started");
-        }
+        requireNotStarted(event);
         if (quantity > event.getSeatsAvailable()) {
             throw new EventConflictException("Not enough seats available");
         }
         event.reserveSeats(quantity);
         return event;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void restoreTickets(Long id, int quantity) {
+        Event event = findForInventoryUpdate(id);
+        requireNotStarted(event);
+        event.addSeats(quantity);
+    }
+
+    private void requireNotStarted(Event event) {
+        if (!event.getDateTime().isAfter(Instant.now())) {
+            throw new EventConflictException("Event has already started");
+        }
     }
 
     private Event findForInventoryUpdate(Long id) {

@@ -11,7 +11,7 @@ public record EventResponse(
         String category,
         Instant dateTime,
         BigDecimal ticketPrice,
-        int seatsAvailable
+        long seatsAvailable
 ) {
     static EventResponse from(Event event) {
         return new EventResponse(event.getId(), event.getEventCode(), event.getName(),

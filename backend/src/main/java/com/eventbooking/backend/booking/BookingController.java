@@ -26,6 +26,11 @@ public class BookingController {
         return bookingService.listForUser(authentication.getName());
     }
 
+    @PostMapping("/api/bookings/{id}/cancel")
+    public BookingResponse cancel(@PathVariable Long id, Authentication authentication) {
+        return bookingService.cancel(id, authentication.getName());
+    }
+
     @PostMapping("/api/events/{id}/book")
     @ResponseStatus(HttpStatus.CREATED)
     public BookingResponse book(@PathVariable Long id, @Valid @RequestBody BookTicketsRequest request,

@@ -52,4 +52,8 @@ public class Booking {
         this.bookedAt = bookedAt;
         this.status = BookingStatus.CONFIRMED;
     }
+
+    void cancel() {
+        this.status = BookingStatus.CANCELLED;
+    }
 }

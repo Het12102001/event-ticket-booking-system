@@ -1,7 +1,10 @@
 package com.eventbooking.backend.booking;
 
 import com.eventbooking.backend.event.EventService;
+import com.eventbooking.backend.exception.BookingAlreadyCancelledException;
+import com.eventbooking.backend.exception.BookingNotFoundException;
 import com.eventbooking.backend.user.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +31,22 @@ public class BookingService {
         return bookingRepository.findByUserEmailOrderByBookedAtDescIdDesc(email).stream()
                 .map(BookingResponse::from)
                 .toList();
+    }
+
+    @Transactional
+    public BookingResponse cancel(Long bookingId, String email) {
+        Booking booking = bookingRepository.findByIdForUpdate(bookingId)
+                .orElseThrow(BookingNotFoundException::new);
+        if (!booking.getUser().getEmail().equals(email)) {
+            throw new AccessDeniedException("Only the booking owner can cancel");
+        }
+        if (booking.getStatus() != BookingStatus.CONFIRMED) {
+            throw new BookingAlreadyCancelledException();
+        }
+
+        eventService.restoreTickets(booking.getEvent().getId(), booking.getTickets());
+        booking.cancel();
+        return BookingResponse.from(booking);
     }
 
     @Transactional
