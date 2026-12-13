@@ -1,6 +1,7 @@
 package com.eventbooking.backend.event;
 
 import com.eventbooking.backend.exception.DuplicateEventCodeException;
+import com.eventbooking.backend.exception.EventConflictException;
 import com.eventbooking.backend.exception.EventNotFoundException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Expression;
@@ -10,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
@@ -91,20 +93,47 @@ public class EventService {
 
     @Transactional
     public void delete(Long id) {
-        if (eventRepository.deleteEventById(id) == 0) {
-            throw new EventNotFoundException();
+        try {
+            if (eventRepository.deleteEventById(id) == 0) {
+                throw new EventNotFoundException();
+            }
+        } catch (DataIntegrityViolationException exception) {
+            if (violatesConstraint(exception, "fk_bookings_event")) {
+                throw new EventConflictException("Events with bookings cannot be deleted", exception);
+            }
+            throw exception;
         }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Event reserveTickets(Long id, int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Ticket quantity must be positive");
+        }
+        Event event = eventRepository.findByIdForUpdate(id).orElseThrow(EventNotFoundException::new);
+        if (!event.getDateTime().isAfter(Instant.now())) {
+            throw new EventConflictException("Event has already started");
+        }
+        if (quantity > event.getSeatsAvailable()) {
+            throw new EventConflictException("Not enough seats available");
+        }
+        event.reserveSeats(quantity);
+        return event;
     }
 
     private Event saveEvent(Event event) {
         try {
             return eventRepository.saveAndFlush(event);
         } catch (DataIntegrityViolationException exception) {
-            if (exception.getCause() instanceof ConstraintViolationException violation
-                    && "uk_events_event_code".equals(violation.getConstraintName())) {
+            if (violatesConstraint(exception, "uk_events_event_code")) {
                 throw new DuplicateEventCodeException(exception);
             }
             throw exception;
         }
+    }
+
+    private boolean violatesConstraint(DataIntegrityViolationException exception, String constraint) {
+        return exception.getCause() instanceof ConstraintViolationException violation
+                && constraint.equals(violation.getConstraintName());
     }
 }

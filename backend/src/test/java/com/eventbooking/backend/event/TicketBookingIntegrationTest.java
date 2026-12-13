@@ -54,9 +54,10 @@ class TicketBookingIntegrationTest {
     private JdbcClient jdbcClient;
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void booksTicketsAndPersistsTheServerCalculatedPrice() throws Exception {
         Long eventId = saveEvent("BOOK-FUTURE", 5, tomorrow());
-        User user = saveUser("buyer@example.com", Role.USER);
+        User user = saveUser("committed-buyer@example.com", Role.USER);
 
         book(eventId, user, """
                 {"tickets":2,"totalPrice":0}

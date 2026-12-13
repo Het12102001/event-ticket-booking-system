@@ -10,6 +10,12 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(EventConflictException.class)
+    public ResponseEntity<Map<String, String>> handleEventConflict(EventConflictException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", exception.getMessage()));
+    }
+
     @ExceptionHandler(EventNotFoundException.class)
     public ResponseEntity<Map<String, String>> handleEventNotFound(EventNotFoundException exception) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)

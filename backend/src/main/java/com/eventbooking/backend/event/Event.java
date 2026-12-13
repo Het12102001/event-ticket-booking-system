@@ -47,4 +47,8 @@ public class Event {
         this.dateTime = dateTime;
         this.ticketPrice = ticketPrice;
     }
+
+    void reserveSeats(int quantity) {
+        this.seatsAvailable -= quantity;
+    }
 }
