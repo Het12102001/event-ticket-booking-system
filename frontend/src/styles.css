@@ -61,7 +61,6 @@
 .account-panel { padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
 .account-content { max-width: 25rem; }
 .account-content h1 { font-size: clamp(2rem, 4vw, 3.1rem); line-height: 1.12; font-weight: 740; letter-spacing: -.06em; }
-.intro { margin-top: .95rem; color: #5b5d51; overflow-wrap: anywhere; }
 .account-content label { display: grid; gap: .45rem; font-size: .92rem; font-weight: 650; }
 
 .account-content input {
@@ -96,6 +95,52 @@
 .message { margin-top: 1rem; border: 1px solid; border-radius: .55rem; padding: .7rem .9rem; font-size: .9rem; }
 .success-message { color: #354b20; background: #eef6df; border-color: #cbdcb0; }
 .error-message { color: #862e2e; background: #fff0ee; border-color: #edc6c1; }
+
+.dashboard-width { width: min(100% - 3rem, 74rem); margin-inline: auto; }
+.dashboard-header { padding-block: 1.1rem; border-bottom: 1px solid #ddded3; background: #fffefa; }
+.dashboard-account { color: #4f5345; font-size: .88rem; overflow-wrap: anywhere; }
+.secondary-button {
+  padding: .52rem .8rem;
+  border: 1px solid #a8ae99;
+  border-radius: .45rem;
+  color: #34491b;
+  background: #fffefa;
+  font-weight: 700;
+  cursor: pointer;
+}
+.secondary-button:hover { background: #eef4e1; }
+.secondary-button:focus-visible { outline: 2px solid #50692b; outline-offset: 3px; }
+
+.dashboard-hero { padding-block: clamp(2.7rem, 7vw, 5.8rem); background: #20261e; color: #ddf49d; }
+.dashboard-hero h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.8rem, 7vw, 6.5rem);
+  line-height: .98;
+  letter-spacing: -.06em;
+}
+.dashboard-results { padding-block: 2rem 4rem; }
+.dashboard-state { border: 1px solid #ddded3; border-radius: .65rem; padding: 2rem; background: #fffefa; }
+.event-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 1.2rem; }
+.event-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d8dccd;
+  border-radius: .7rem;
+  background: #fffefa;
+  overflow-wrap: anywhere;
+}
+.event-card-top { padding: 1.15rem; background: #e9efd8; }
+.event-date { min-width: 3.6rem; display: grid; padding: .4rem .6rem; border-radius: .35rem; background: #fffefa; text-align: center; }
+.event-date span:first-child { font-family: Georgia, serif; font-size: 1.85rem; line-height: 1; }
+.event-date span:last-child { text-transform: uppercase; letter-spacing: .045em; font-size: .73rem; font-weight: 740; }
+.event-category { padding: .2rem .55rem; border: 1px solid #b4c29c; border-radius: 99rem; color: #354b20; font-size: .83rem; }
+.event-card-body { display: grid; gap: .24rem; padding: 1.15rem; }
+.event-card-body h2 { font-size: 1.35rem; font-weight: 750; line-height: 1.15; letter-spacing: -.035em; }
+.event-card-body p, .event-card-body time { color: #5b5d51; font-size: .9rem; }
+.event-card-footer { flex-wrap: wrap; padding: .85rem 1.15rem; border-top: 1px solid #e5e7df; }
+.event-card-footer small { color: #5b5d51; }
+.seat-status { color: #354b20; font-size: .82rem; font-weight: 700; }
+.sold-out { color: #862e2e; }
 
 @media (max-width: 720px) {
   .app-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

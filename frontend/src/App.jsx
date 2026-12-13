@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { login, register } from './api/auth.js';
+import EventsDashboard from './EventsDashboard.jsx';
 import { loadSession, saveSession } from './session.js';
 
 export default function App() {
@@ -43,12 +44,16 @@ export default function App() {
     }
   }
 
-  function signOut() {
+  const endSession = useCallback((message = '') => {
     saveSession(null);
     setSession(null);
     setEmail('');
-    setNotice('');
+    setNotice(message);
     setError('');
+  }, []);
+
+  if (session) {
+    return <EventsDashboard session={session} onSessionEnd={endSession} />;
   }
 
   return (
@@ -65,48 +70,38 @@ export default function App() {
 
       <section className="account-panel grid place-items-center">
         <div className="account-content w-full">
-          {session ? (
-            <>
-              <h1>You’re signed in</h1>
-              <p className="intro">Signed in as <strong>{session.email}</strong>.</p>
-              <button className="primary-button mt-8 w-full" type="button" onClick={signOut}>Sign out</button>
-            </>
-          ) : (
-            <>
-              <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
-              {notice && <p className="message success-message" role="status">{notice}</p>}
-              {error && <p className="message error-message" role="alert">{error}</p>}
-              <form key={mode} className="mt-8 grid gap-5" onSubmit={submit}>
-                {registering && (
-                  <label>
-                    Full name
-                    <input name="name" autoComplete="name" required placeholder="Your name" />
-                  </label>
-                )}
-                <label>
-                  Email address
-                  <input name="email" type="email" autoComplete="email" required
-                    placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
-                </label>
-                <label>
-                  Password
-                  <input name="password" type="password" required minLength={registering ? 8 : undefined}
-                    autoComplete={registering ? 'new-password' : 'current-password'}
-                    aria-describedby={registering ? 'password-hint' : undefined} />
-                  {registering && <span className="field-hint" id="password-hint">At least 8 characters.</span>}
-                </label>
-                <button className="primary-button mt-2" type="submit" disabled={pending}>
-                  {pending ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}
-                </button>
-              </form>
-              <p className="switch-mode mt-7">
-                {registering ? 'Already have an account?' : 'New to Gatepass?'}{' '}
-                <button type="button" onClick={switchMode} disabled={pending}>
-                  {registering ? 'Sign in' : 'Create an account'}
-                </button>
-              </p>
-            </>
-          )}
+          <h1>{registering ? 'Create an account' : 'Sign in'}</h1>
+          {notice && <p className="message success-message" role="status">{notice}</p>}
+          {error && <p className="message error-message" role="alert">{error}</p>}
+          <form key={mode} className="mt-8 grid gap-5" onSubmit={submit}>
+            {registering && (
+              <label>
+                Full name
+                <input name="name" autoComplete="name" required placeholder="Your name" />
+              </label>
+            )}
+            <label>
+              Email address
+              <input name="email" type="email" autoComplete="email" required
+                placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+            </label>
+            <label>
+              Password
+              <input name="password" type="password" required minLength={registering ? 8 : undefined}
+                autoComplete={registering ? 'new-password' : 'current-password'}
+                aria-describedby={registering ? 'password-hint' : undefined} />
+              {registering && <span className="field-hint" id="password-hint">At least 8 characters.</span>}
+            </label>
+            <button className="primary-button mt-2" type="submit" disabled={pending}>
+              {pending ? 'Please wait…' : registering ? 'Create account' : 'Sign in'}
+            </button>
+          </form>
+          <p className="switch-mode mt-7">
+            {registering ? 'Already have an account?' : 'New to Gatepass?'}{' '}
+            <button type="button" onClick={switchMode} disabled={pending}>
+              {registering ? 'Sign in' : 'Create an account'}
+            </button>
+          </p>
         </div>
       </section>
     </main>
