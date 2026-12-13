@@ -14,6 +14,19 @@ After setup, Render deploys new commits from `main` only after GitHub checks pas
 
 The Blueprint uses free plans for a demo. Free web services can spin down when idle, and Free Render Postgres expires after 30 days. Review [Render's free plan limits](https://render.com/docs/free) before using the deployment for anything that needs persistent availability.
 
+## Create an admin on Render
+
+Wait until the release that includes admin setup is **Live**. In Render, open the **Gatepass web service** and select **Environment**. Add these variables together:
+
+| Key | Value |
+| --- | --- |
+| `GATEPASS_BOOTSTRAP_ADMIN_EMAIL` | An email you control that has never been registered in Gatepass |
+| `GATEPASS_BOOTSTRAP_ADMIN_PASSWORD` | A unique password with at least 16 characters and at most 72 UTF-8 bytes |
+
+Select **Save and deploy**. On startup, Gatepass creates the account as `ADMIN` using its private PostgreSQL connection. It skips existing email addresses, so regular accounts keep their roles and passwords.
+
+Sign in with the new account and confirm that **Admin events** appears. Then remove both variables and choose **Save and deploy** again. The account remains in PostgreSQL. Keep the password in Render and your password manager.
+
 ## Run the deployment check locally
 
 From the repository root with Docker Desktop and Node.js running:
